@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>桌遊霹靂力矩測驗</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 15px;
+            padding-bottom: 100px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 10px 25px;
+        }
+
+        .logo {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .progress-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .score-num {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .question {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .question.answered-yes {
+            border-color: #00c853;
+            background: rgba(0,200,83,0.1);
+        }
+
+        .question.answered-no {
+            border-color: #ff5252;
+            background: rgba(255,82,82,0.05);
+        }
+
+        .q-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .q-num {
+            width: 28px;
+            height: 28px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .question.answered-yes .q-num {
+            background: #00c853;
+        }
+
+        .question.answered-no .q-num {
+            background: #ff5252;
+        }
+
+        .q-content {
+            flex: 1;
+        }
+
+        .q-title {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .q-desc {
+            color: #bbb;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .opt-btn {
+            flex: 1;
+            padding: 14px 10px;
+            border: 2px solid rgba(255,255,255,0.25);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .opt-btn:active {
+            transform: scale(0.97);
+        }
+
+        .opt-btn.yes-btn.selected {
+            background: linear-gradient(135deg, #00c853, #00a844);
+            border-color: #00c853;
+        }
+
+        .opt-btn.no-btn.selected {
+            background: linear-gradient(135deg, #ff5252, #d32f2f);
+            border-color: #ff5252;
+        }
+
+        .submit-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(transparent, #1a1a2e 30%);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:disabled {
+            background: #444;
+            color: #888;
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .hint {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .hint.ready {
+            color: #00c853;
+        }
+
+        .result-page {
+            display: none;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .result-score {
+            font-size: 72px;
+            font-weight: 900;
+            color: #ffd700;
+            line-height: 1;
+        }
+
+        .result-label {
+            font-size: 18px;
+            color: #888;
+            margin-bottom: 25px;
+        }
+
+        .result-level {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .level-0 { background: linear-gradient(135deg, #607d8b, #455a64); }
+        .level-1 { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+        .level-2 { background: linear-gradient(135deg, #9c27b0, #6a1b9a); }
+        .level-3 { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; }
+
+        .result-desc {
+            color: #aaa;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .restart-btn {
+            padding: 14px 40px;
+            border: 2px solid #ffd700;
+            border-radius: 30px;
+            background: transparent;
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .restart-btn:active {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        .quiz-page {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-page" id="quizPage">
+        <div class="header">
+            <div class="logo">🎲</div>
+            <h1>桌遊霹靂力矩測驗</h1>
+            <p class="subtitle">測試你的桌遊特權指數！<br>每題回答「是」得 1 分</p>
+        </div>
+
+        <div class="progress-box">
+            <div class="progress-text">
+                <span>作答進度</span>
+                <span>目前分數：<span class="score-num" id="score">0</span> / 20</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="questions">
+            <div class="question" data-q="0">
+                <div class="q-header">
+                    <div class="q-num">1</div>
+                    <div class="q-content">
+                        <div class="q-title">光速物流</div>
+                        <div class="q-desc">為了想趕快玩到（或單純想要），下單國外遊戲時完全不看運費和總價，只在乎「能不能這週拿到」。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(0,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(0,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="1">
+                <div class="q-header">
+                    <div class="q-num">2</div>
+                    <div class="q-content">
+                        <div class="q-title">居住正義</div>
+                        <div class="q-desc">你家原本就很大（透天或大坪數），完全不需要為了放桌遊或開桌而煩惱空間規劃。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(1,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(1,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="2">
+                <div class="q-header">
+                    <div class="q-num">3</div>
+                    <div class="q-content">
+                        <div class="q-title">不用工作</div>
+                        <div class="q-desc">你的收入來源是被動的（或家裡資助），平日白天想玩就玩，不需要跟老闆請假。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(2,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(2,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="3">
+                <div class="q-header">
+                    <div class="q-num">4</div>
+                    <div class="q-content">
+                        <div class="q-title">地理優勢</div>
+                        <div class="q-desc">走路 10 分鐘內就有桌遊店、便利商店或優質團友家，完全不需舟車勞頓。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(3,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(3,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="4">
+                <div class="q-header">
+                    <div class="q-num">5</div>
+                    <div class="q-content">
+                        <div class="q-title">無痛消費</div>
+                        <div class="q-desc">買幾千塊的遊戲對你來說就像買飲料一樣，價格完全不會對你的生活造成任何一絲絲的猶豫。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(4,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(4,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="5">
+                <div class="q-header">
+                    <div class="q-num">6</div>
+                    <div class="q-content">
+                        <div class="q-title">鋼鐵腰椎</div>
+                        <div class="q-desc">就算坐在沒有人體工學的板凳上玩 8 小時重策，腰和背也完全不會痠痛（年輕或健康的特權）。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(5,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(5,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="6">
+                <div class="q-header">
+                    <div class="q-num">7</div>
+                    <div class="q-content">
+                        <div class="q-title">語言天賦</div>
+                        <div class="q-desc">你的英文（或日/德文）閱讀能力極佳，看原文規則像看報紙一樣輕鬆，完全不需要等中文版。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(6,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(6,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="7">
+                <div class="q-header">
+                    <div class="q-num">8</div>
+                    <div class="q-content">
+                        <div class="q-title">天生好運</div>
+                        <div class="q-desc">玩骰子遊戲或抽牌運氣總是莫名其妙地好（自帶主角光環），不需要算機率也能贏。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(7,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(7,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="8">
+                <div class="q-header">
+                    <div class="q-num">9</div>
+                    <div class="q-content">
+                        <div class="q-title">直覺敏銳</div>
+                        <div class="q-desc">聽完規則一次就懂，玩遊戲不需要燒腦就能抓到策略核心（智商壓制）。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(8,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(8,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="9">
+                <div class="q-header">
+                    <div class="q-num">10</div>
+                    <div class="q-content">
+                        <div class="q-title">坐享其成</div>
+                        <div class="q-desc">你抵達時遊戲已經架設好（Setup），你離開時大家還在收拾（Clean up），你從來不用動手分類配件。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(9,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(9,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="10">
+                <div class="q-header">
+                    <div class="q-num">11</div>
+                    <div class="q-content">
+                        <div class="q-title">人肉餵食</div>
+                        <div class="q-desc">玩遊戲過程中，有人會負責點餐、倒飲料、切水果遞到你手邊。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(10,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(10,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="11">
+                <div class="q-header">
+                    <div class="q-num">12</div>
+                    <div class="q-content">
+                        <div class="q-title">代客組裝</div>
+                        <div class="q-desc">你買了新遊戲，朋友因為「喜歡做手工」而主動幫你裝牌套、組收納、甚至塗裝。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(11,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(11,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="12">
+                <div class="q-header">
+                    <div class="q-num">13</div>
+                    <div class="q-content">
+                        <div class="q-title">規則免讀</div>
+                        <div class="q-desc">你幾乎沒讀過規則書，永遠都有人嚼碎了餵給你聽，而且講得很好懂。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(12,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(12,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="13">
+                <div class="q-header">
+                    <div class="q-num">14</div>
+                    <div class="q-content">
+                        <div class="q-title">接送情</div>
+                        <div class="q-desc">開團時，順路會有人開車載你過去，結束後還載你回家。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(13,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(13,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="14">
+                <div class="q-header">
+                    <div class="q-num">15</div>
+                    <div class="q-content">
+                        <div class="q-title">免費遊玩</div>
+                        <div class="q-desc">你幾乎不用買遊戲，因為你身邊的朋友都會買好最新的大作，求著讓你陪他們玩。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(14,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(14,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="15">
+                <div class="q-header">
+                    <div class="q-num">16</div>
+                    <div class="q-content">
+                        <div class="q-title">伴侶掩護</div>
+                        <div class="q-desc">你的另一半會主動把孩子帶走、把家事做完，跟你說：「你去玩吧，家裡我來顧。」</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(15,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(15,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="16">
+                <div class="q-header">
+                    <div class="q-num">17</div>
+                    <div class="q-content">
+                        <div class="q-title">團寵待遇</div>
+                        <div class="q-desc">就算你長考很久、悔棋、或是玩錯規則，大家都會笑著原諒你，覺得你這樣很可愛。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(16,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(16,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="17">
+                <div class="q-header">
+                    <div class="q-num">18</div>
+                    <div class="q-content">
+                        <div class="q-title">自動成團</div>
+                        <div class="q-desc">你從來不需要主動揪人，只要在群組喊一聲「好無聊」，馬上就有人湊好一桌等你。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(17,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(17,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="18">
+                <div class="q-header">
+                    <div class="q-num">19</div>
+                    <div class="q-content">
+                        <div class="q-title">情緒價值</div>
+                        <div class="q-desc">就算你贏了把大家虐爆，大家還是很喜歡跟你玩，不會有人嫌妒或翻臉（天生討喜）。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(18,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(18,false)">✗ 否</button>
+                </div>
+            </div>
+
+            <div class="question" data-q="19">
+                <div class="q-header">
+                    <div class="q-num">20</div>
+                    <div class="q-content">
+                        <div class="q-title">童年羈絆</div>
+                        <div class="q-desc">你的團友是從小一起長大的玩伴，默契與信任是幾十年累積的，完全不用磨合。</div>
+                    </div>
+                </div>
+                <div class="options">
+                    <button class="opt-btn yes-btn" onclick="answer(19,true)">✓ 是</button>
+                    <button class="opt-btn no-btn" onclick="answer(19,false)">✗ 否</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-area">
+            <button class="submit-btn" id="submitBtn" onclick="showResult()" disabled>🎯 查看我的等級</button>
+            <p class="hint" id="hint">還剩 20 題未回答</p>
+        </div>
+    </div>
+
+    <div class="result-page" id="resultPage">
+        <div class="logo">🎲</div>
+        <h1>測驗結果</h1>
+        <div class="result-score" id="finalScore">0</div>
+        <div class="result-label">分</div>
+        <div class="result-level" id="resultLevel">凡人玩家</div>
+        <p class="result-desc" id="resultDesc"></p>
+        <button class="restart-btn" onclick="restart()">🔄 重新測驗</button>
+    </div>
+
+    <script>
+        var answers = {};
+        var total = 20;
+
+        function answer(q, isYes) {
+            var card = document.querySelector('[data-q="' + q + '"]');
+            var yesBtn = card.querySelectorAll('.opt-btn')[0];
+            var noBtn = card.querySelectorAll('.opt-btn')[1];
+
+            yesBtn.classList.remove('selected');
+            noBtn.classList.remove('selected');
+            card.classList.remove('answered-yes', 'answered-no');
+
+            if (isYes) {
+                yesBtn.classList.add('selected');
+                card.classList.add('answered-yes');
+            } else {
+                noBtn.classList.add('selected');
+                card.classList.add('answered-no');
+            }
+
+            answers[q] = isYes;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            var count = Object.keys(answers).length;
+            var score = 0;
+            for (var k in answers) {
+                if (answers[k] === true) score++;
+            }
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('progressFill').style.width = (count / total * 100) + '%';
+
+            var btn = document.getElementById('submitBtn');
+            var hint = document.getElementById('hint');
+
+            if (count === total) {
+                btn.disabled = false;
+                hint.textContent = '已完成！點擊查看結果';
+                hint.className = 'hint ready';
+            } else {
+                btn.disabled = true;
+                hint.textContent = '還剩 ' + (total - count) + ' 題未回答';
+                hint.className = 'hint';
+            }
+        }
+
+        function showResult() {
+            var score = 0;
+            for (var k in answers) {
+                if (answers[k] === true) score++;
+            }
+
+            var levels = [
+                { min: 0, max: 5, name: "⭐ 凡人玩家", desc: "你的桌遊生活是靠愛與血汗換來的，致敬你的努力！你是真正的桌遊戰士，每一場遊戲都是用汗水換來的快樂。", cls: "level-0" },
+                { min: 6, max: 12, name: "⭐⭐ 幸運玩家", desc: "你擁有比一般人更好的條件，生活對你很不錯。你有一些小確幸，但仍需要努力維持你的桌遊生活。", cls: "level-1" },
+                { min: 13, max: 17, name: "⭐⭐⭐ 桌遊貴族", desc: "你上輩子一定拯救了宇宙，周遭的人都在寵著你。你是被桌遊之神眷顧的幸運兒！", cls: "level-2" },
+                { min: 18, max: 20, name: "👑 皇室成員", desc: "你玩的不是桌遊，是階級。請受平民一拜！你已經超越了凡人的境界，是桌遊界的傳說。", cls: "level-3" }
+            ];
+
+            var level = levels[0];
+            for (var i = 0; i < levels.length; i++) {
+                if (score >= levels[i].min && score <= levels[i].max) {
+                    level = levels[i];
+                    break;
+                }
+            }
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('resultLevel').textContent = level.name;
+            document.getElementById('resultLevel').className = 'result-level ' + level.cls;
+            document.getElementById('resultDesc').textContent = level.desc;
+
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+
+            window.scrollTo(0, 0);
+        }
+
+        function restart() {
+            answers = {};
+            var cards = document.querySelectorAll('.question');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('answered-yes', 'answered-no');
+                var btns = cards[i].querySelectorAll('.opt-btn');
+                btns[0].classList.remove('selected');
+                btns[1].classList.remove('selected');
+            }
+
+            document.getElementById('quizPage').style.display = 'block';
+            document.getElementById('resultPage').style.display = 'none';
+
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
